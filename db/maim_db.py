@@ -22,10 +22,17 @@ def add_task(task):
     conn.close()
     return task_id
 
-def get_tasks():
+def get_tasks(filter_type = 'all'):
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
-    cursor.execute(queries.SELECT_TASK)
+    
+    if filter_type == 'completed':
+        cursor.execute(queries.SELECT_TASKS_COMPLETED)
+    elif filter_type == 'uncompleted':
+        cursor.execute(queries.SELECT_TASKS_UNCOMPLETED)
+    else:
+        cursor.execute(queries.SELECT_TASK)
+        
     tasks =cursor.fetchall()
     conn.close()
     return tasks
@@ -37,12 +44,26 @@ def delete_task(task_id):
     conn.commit()
     conn.close()
 
-def update_task(task_id, new_task, new_dt):
+def update_task(task_id, new_task = None, new_dt = None, completed=None,):
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
-    cursor.execute(queries.UPDATE_TASK, (new_task, new_dt, task_id))
+    if new_task is not None:
+       cursor.execute(queries.UPDATE_TASK, (new_task, new_dt, task_id))
+    
+    if completed is not None:
+       cursor.execute(queries.UPDATE_COMPLETED, (completed, task_id))
+
     conn.commit()
     conn.close()
+
+def delete_completed(): 
+    conn = sqlite3.connect(path_db) 
+    cursor = conn.cursor()
+    cursor.execute(queries.DELETE_COMPLETED)
+    conn.commit()
+    conn.close()
+
+
 
 def delete_all():
     conn = sqlite3.connect(path_db)
